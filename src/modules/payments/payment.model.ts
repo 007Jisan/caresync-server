@@ -12,6 +12,8 @@ export interface IPayment extends Document {
   doctorId: Types.ObjectId;
   bookingReference: string;
   transactionId: string;
+  stripeSessionId?: string;
+  stripePaymentIntentId?: string;
   gateway: PaymentGateway;
   validationId: string;
   amount: number;
@@ -54,10 +56,21 @@ const paymentSchema = new Schema<IPayment>(
       unique: true,
       index: true,
     },
+    // Deduplication key for Stripe Checkout sessions — strictly prevents saving same payment twice
+    stripeSessionId: {
+      type: String,
+      unique: true,
+      sparse: true,
+      index: true,
+    },
+    stripePaymentIntentId: {
+      type: String,
+      sparse: true,
+    },
     gateway: {
       type: String,
       enum: Object.values(PAYMENT_GATEWAY),
-      default: PAYMENT_GATEWAY.SSLCOMMERZ,
+      default: PAYMENT_GATEWAY.STRIPE,
     },
     validationId: {
       type: String,
@@ -71,6 +84,7 @@ const paymentSchema = new Schema<IPayment>(
     currency: {
       type: String,
       default: "BDT",
+      uppercase: true,
     },
     status: {
       type: String,

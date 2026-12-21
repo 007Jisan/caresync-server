@@ -8,6 +8,15 @@ import * as paymentController from "./payment.controller.js";
 
 const router = Router();
 
+// Protected Stripe Checkout creation (server determines price from DB, owner-only Patient)
+router.post(
+  "/create-checkout-session",
+  verifyToken,
+  requireRole(USER_ROLES.USER),
+  validateBody(initPaymentSchema),
+  paymentController.createCheckoutSession
+);
+
 router.post(
   "/init",
   verifyToken,
@@ -15,6 +24,14 @@ router.post(
   validateBody(initPaymentSchema),
   paymentController.initPayment
 );
+
+// Read-only session verification lookup for /payment/success UI (never mutates DB!)
+router.get(
+  "/session/:sessionId",
+  verifyToken,
+  paymentController.getPaymentBySessionId
+);
+
 router.get(
   "/my",
   verifyToken,

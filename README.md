@@ -11,7 +11,8 @@ Backend REST API for **CareSync — Next-Gen Telehealth & Specialist Care Bookin
 - Compound doctor search with filtering, sorting, and server-side `.skip()` / `.limit()` pagination
 - Session-injected consultation slot management with time-range overlap protection
 - Double-booking / slot collision prevention with partial unique index
-- SSLCommerz sandbox payment initialization, verification, and `/success`, `/fail`, `/cancel`, `/ipn` handlers
+- Stripe Checkout (Test Mode) with raw-body webhook signature verification, `stripeSessionId` deduplication, server-determined pricing, and strict fail-closed handling (no demo bypass)
+- Optional SSLCommerz sandbox payment initialization & server-side `val_id` validation
 - MongoDB aggregation analytics pipeline (`GET /api/analytics/operator`)
 - PDF invoice/receipt generation & ImgBB avatar upload proxy
 

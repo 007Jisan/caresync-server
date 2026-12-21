@@ -3,15 +3,42 @@ import { asyncHandler } from "../../utils/asyncHandler.js";
 import { sendResponse } from "../../utils/ApiResponse.js";
 import { paymentService } from "./payment.service.js";
 
+export const createCheckoutSession = asyncHandler(async (req: Request, res: Response) => {
+  const result = await paymentService.createStripeCheckoutSession(
+    req.user!.id,
+    req.body.appointmentId
+  );
+  return sendResponse(res, {
+    statusCode: 201,
+    message: "Stripe Checkout session created.",
+    data: result,
+  });
+});
+
 export const initPayment = asyncHandler(async (req: Request, res: Response) => {
   const result = await paymentService.initPayment(req.user!.id, req.body.appointmentId);
   return sendResponse(res, {
     statusCode: 201,
-    message: result.gatewayUrl
-      ? "Payment session initialized."
-      : result.message || "Payment initialized.",
+    message: "Payment checkout session initialized.",
     data: result,
   });
+});
+
+export const handleStripeWebhook = asyncHandler(async (req: Request, res: Response) => {
+  const signature = req.headers["stripe-signature"];
+  const result = await paymentService.handleStripeWebhook(
+    req.body as Buffer,
+    typeof signature === "string" ? signature : undefined
+  );
+  return res.status(200).json(result);
+});
+
+export const getPaymentBySessionId = asyncHandler(async (req: Request, res: Response) => {
+  const payment = await paymentService.getPaymentBySessionId(
+    String(req.params.sessionId),
+    req.user!
+  );
+  return sendResponse(res, { data: payment });
 });
 
 export const handleSuccess = asyncHandler(async (req: Request, res: Response) => {
