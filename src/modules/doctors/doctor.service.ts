@@ -149,11 +149,19 @@ export const doctorService = {
   },
 
   async getById(id: string) {
-    const doctor = await DoctorProfile.findById(id)
+    const doctor = await DoctorProfile.findOne({
+      _id: id,
+      verificationStatus: VERIFICATION_STATUS.APPROVED,
+    })
       .select("-licenseDocumentUrl -rejectionReason")
       .lean();
     if (!doctor) {
-      throw ApiError.notFound("Specialist profile not found.");
+      throw ApiError.notFound("Verified specialist profile not found.");
+    }
+
+    const ownerUser = await User.findById(doctor.userId).select("isSuspended").lean();
+    if (ownerUser?.isSuspended) {
+      throw ApiError.notFound("This specialist is currently unavailable.");
     }
 
     const today = getTodayDateString(env.APP_TIMEZONE);

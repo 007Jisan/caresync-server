@@ -240,6 +240,16 @@ export const appointmentService = {
     if (appointment.status === APPOINTMENT_STATUS.CANCELLED) {
       throw ApiError.badRequest("Cancelled appointments cannot be updated.");
     }
+    if (appointment.status === APPOINTMENT_STATUS.COMPLETED && payload.status && payload.status !== APPOINTMENT_STATUS.COMPLETED) {
+      throw ApiError.badRequest("Completed consultations cannot be reverted to an earlier status.");
+    }
+    if (
+      appointment.status === APPOINTMENT_STATUS.PENDING &&
+      payload.status &&
+      payload.status !== APPOINTMENT_STATUS.CONFIRMED
+    ) {
+      throw ApiError.badRequest("Unpaid pending bookings must be confirmed via verified payment first.");
+    }
 
     if (payload.status) appointment.status = payload.status;
     if (payload.attendanceStatus) appointment.attendanceStatus = payload.attendanceStatus;

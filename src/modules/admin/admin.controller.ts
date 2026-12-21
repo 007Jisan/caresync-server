@@ -10,8 +10,14 @@ export const getOverview = asyncHandler(async (_req: Request, res: Response) => 
 
 export const listDoctors = asyncHandler(async (req: Request, res: Response) => {
   const status = typeof req.query.status === "string" ? req.query.status : undefined;
-  const doctors = await adminService.listDoctors(status);
+  const search = typeof req.query.search === "string" ? req.query.search : undefined;
+  const doctors = await adminService.listDoctors(status, search);
   return sendResponse(res, { data: doctors });
+});
+
+export const deleteDoctorListing = asyncHandler(async (req: Request, res: Response) => {
+  await adminService.deleteDoctorListing(String(req.params.id));
+  return sendResponse(res, { message: "Specialist listing removed successfully." });
 });
 
 export const verifyDoctor = asyncHandler(async (req: Request, res: Response) => {
@@ -38,7 +44,9 @@ export const toggleDoctorStatus = asyncHandler(async (req: Request, res: Respons
 export const listUsers = asyncHandler(async (req: Request, res: Response) => {
   const page = Number(req.query.page) || 1;
   const limit = Number(req.query.limit) || 20;
-  const result = await adminService.listUsers(page, limit);
+  const search = typeof req.query.search === "string" ? req.query.search : undefined;
+  const role = typeof req.query.role === "string" ? req.query.role : undefined;
+  const result = await adminService.listUsers(page, limit, search, role);
   return sendResponse(res, { data: result.users, meta: result.meta });
 });
 
@@ -68,7 +76,8 @@ export const toggleUserSuspension = asyncHandler(async (req: Request, res: Respo
 
 export const listTransactions = asyncHandler(async (req: Request, res: Response) => {
   const status = typeof req.query.status === "string" ? req.query.status : undefined;
-  const transactions = await adminService.listTransactions(status);
+  const search = typeof req.query.search === "string" ? req.query.search : undefined;
+  const transactions = await adminService.listTransactions(status, search);
   return sendResponse(res, { data: transactions });
 });
 

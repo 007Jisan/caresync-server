@@ -28,6 +28,7 @@ router.patch(
   validateBody(toggleSuspendSchema),
   adminController.toggleDoctorStatus
 );
+router.delete("/doctors/:id", adminController.deleteDoctorListing);
 router.get("/users", adminController.listUsers);
 router.patch(
   "/users/:id/role",

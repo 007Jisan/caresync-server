@@ -13,6 +13,7 @@ import {
   type VerificationStatus,
 } from "../../types/enums.js";
 import { ApiError } from "../../utils/ApiError.js";
+import { escapeRegex } from "../../utils/timeSlot.js";
 
 export const adminService = {
   async getOverviewAnalytics() {
@@ -114,13 +115,28 @@ export const adminService = {
     };
   },
 
-  async listDoctors(status?: string) {
+  async listDoctors(status?: string, search?: string) {
     const filter: Record<string, unknown> =
       status && status !== "all" ? { verificationStatus: status } : {};
+    if (search && search.trim()) {
+      const regex = new RegExp(escapeRegex(search.trim()), "i");
+      filter.$or = [
+        { doctorName: regex },
+        { departmentName: regex },
+        { clinicAffiliation: regex },
+        { registrationNumber: regex },
+      ];
+    }
     return DoctorProfile.find(filter)
       .populate("userId", "name email isSuspended phone avatarUrl createdAt")
       .sort({ createdAt: -1 })
       .lean();
+  },
+
+  async deleteDoctorListing(doctorId: string) {
+    const doctor = await DoctorProfile.findByIdAndDelete(doctorId);
+    if (!doctor) throw ApiError.notFound("Doctor listing not found.");
+    return doctor;
   },
 
   async verifyDoctor(
@@ -164,13 +180,21 @@ export const adminService = {
     return { doctor, user };
   },
 
-  async listUsers(page = 1, limit = 20) {
+  async listUsers(page = 1, limit = 20, search?: string, role?: string) {
     const safePage = Math.max(1, page);
     const safeLimit = Math.min(100, Math.max(1, limit));
     const skip = (safePage - 1) * safeLimit;
+    const filter: Record<string, unknown> = {};
+    if (role && role !== "all") {
+      filter.role = role;
+    }
+    if (search && search.trim()) {
+      const regex = new RegExp(escapeRegex(search.trim()), "i");
+      filter.$or = [{ name: regex }, { email: regex }];
+    }
     const [users, total] = await Promise.all([
-      User.find().sort({ createdAt: -1 }).skip(skip).limit(safeLimit).lean(),
-      User.countDocuments(),
+      User.find(filter).sort({ createdAt: -1 }).skip(skip).limit(safeLimit).lean(),
+      User.countDocuments(filter),
     ]);
     return {
       users,
@@ -223,8 +247,16 @@ export const adminService = {
     return user;
   },
 
-  async listTransactions(status?: string) {
+  async listTransactions(status?: string, search?: string) {
     const filter: Record<string, unknown> = status && status !== "all" ? { status } : {};
+    if (search && search.trim()) {
+      const regex = new RegExp(escapeRegex(search.trim()), "i");
+      filter.$or = [
+        { transactionId: regex },
+        { bookingReference: regex },
+        { stripeSessionId: regex },
+      ];
+    }
     return Payment.find(filter)
       .populate("patientId", "name email")
       .populate("doctorId", "doctorName departmentName clinicAffiliation")
