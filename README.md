@@ -3,8 +3,10 @@
 Backend REST API for **CareSync — Next-Gen Telehealth & Specialist Care Booking Platform**, built with Node.js, Express.js, TypeScript, and MongoDB Atlas using a modular architecture.
 
 ## Live Deployment
-- **API Base URL:** _TBD_
-- **Client URL:** _TBD_
+- **API Base URL:** https://caresync-server-847g.vercel.app/api
+- **Client URL:** https://caresync-client-nine.vercel.app
+- **Server Repository:** https://github.com/007Jisan/caresync-server
+- **Client Repository:** https://github.com/007Jisan/caresync-client
 
 ## Key Features
 - JWT authentication + Google OAuth token verification + role-based middleware (`user`, `operator`, `admin`)
