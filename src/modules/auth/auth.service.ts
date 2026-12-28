@@ -1,4 +1,5 @@
 import { OAuth2Client } from "google-auth-library";
+import axios from "axios";
 import crypto from "crypto";
 import { User, type IUser } from "../users/user.model.js";
 import { DoctorProfile } from "../doctors/doctor.model.js";
@@ -159,32 +160,68 @@ export const authService = {
     return buildSessionPayload(user);
   },
 
-  async googleLogin(input: { credential: string; role?: "user" | "operator" }) {
+  async googleLogin(input: {
+    credential?: string;
+    accessToken?: string;
+    role?: "user" | "operator";
+  }) {
     if (!env.GOOGLE_CLIENT_ID) {
       throw ApiError.internal("GOOGLE_CLIENT_ID is not configured on the server.");
     }
 
-    const ticket = await googleClient.verifyIdToken({
-      idToken: input.credential,
-      audience: env.GOOGLE_CLIENT_ID,
-    });
-    const payload = ticket.getPayload();
-    if (!payload || !payload.email) {
-      throw ApiError.unauthorized("Invalid Google authentication token.");
+    let email = "";
+    let name = "";
+    let googleId = "";
+    let avatarUrl = "";
+
+    if (input.credential) {
+      const ticket = await googleClient.verifyIdToken({
+        idToken: input.credential,
+        audience: env.GOOGLE_CLIENT_ID,
+      });
+      const payload = ticket.getPayload();
+      if (!payload || !payload.email) {
+        throw ApiError.unauthorized("Invalid Google authentication token.");
+      }
+      email = payload.email.toLowerCase();
+      name = payload.name || email.split("@")[0];
+      googleId = payload.sub;
+      avatarUrl = payload.picture || "";
+    } else if (input.accessToken) {
+      // Verify access token directly against Google userinfo endpoint
+      const userInfoRes = await axios.get("https://www.googleapis.com/oauth2/v3/userinfo", {
+        headers: { Authorization: `Bearer ${input.accessToken}` },
+        timeout: 10000,
+      });
+      const info = userInfoRes.data as {
+        sub?: string;
+        email?: string;
+        email_verified?: boolean;
+        name?: string;
+        picture?: string;
+      };
+      if (!info?.email || !info.sub || info.email_verified === false) {
+        throw ApiError.unauthorized("Invalid or unverified Google account.");
+      }
+      email = info.email.toLowerCase();
+      name = info.name || email.split("@")[0];
+      googleId = info.sub;
+      avatarUrl = info.picture || "";
+    } else {
+      throw ApiError.badRequest("Google credential or access token is required.");
     }
 
-    const email = payload.email.toLowerCase();
     let user = await User.findOne({ email });
 
     if (!user) {
       const assignedRole = input.role || USER_ROLES.USER;
       user = await User.create({
-        name: payload.name || email.split("@")[0],
+        name,
         email,
         authProvider: AUTH_PROVIDERS.GOOGLE,
-        googleId: payload.sub,
+        googleId,
         role: assignedRole,
-        avatarUrl: payload.picture || "",
+        avatarUrl,
       });
 
       if (assignedRole === USER_ROLES.OPERATOR) {

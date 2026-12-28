@@ -30,7 +30,12 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Password is required."),
 });
 
-export const googleLoginSchema = z.object({
-  credential: z.string().min(1, "Google ID token credential is required."),
-  role: z.enum([USER_ROLES.USER, USER_ROLES.OPERATOR]).optional(),
-});
+export const googleLoginSchema = z
+  .object({
+    credential: z.string().min(1).optional(),
+    accessToken: z.string().min(1).optional(),
+    role: z.enum([USER_ROLES.USER, USER_ROLES.OPERATOR]).optional(),
+  })
+  .refine((data) => Boolean(data.credential || data.accessToken), {
+    message: "Google credential or accessToken is required.",
+  });
