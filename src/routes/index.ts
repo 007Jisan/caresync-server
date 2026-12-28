@@ -20,6 +20,12 @@ router.get("/health", (_req, res) => {
     success: true,
     message: "CareSync API is running smoothly.",
     timestamp: new Date().toISOString(),
+    envConfigured: {
+      mongo: Boolean(process.env.MONGODB_URI),
+      jwt: Boolean(process.env.JWT_SECRET && process.env.JWT_SECRET.length >= 16),
+      stripe: Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_SECRET_KEY.startsWith("sk_")),
+      imgbb: Boolean(process.env.IMGBB_API_KEY),
+    },
   });
 });
 

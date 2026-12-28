@@ -35,7 +35,3 @@ export const env = {
   APP_TIMEZONE: process.env.APP_TIMEZONE || "Asia/Dhaka",
   SLOT_HOLD_MINUTES: parseNumber(process.env.SLOT_HOLD_MINUTES, 10),
 } as const;
-
-if (env.isProd && (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 16)) {
-  throw new Error("JWT_SECRET must be set (min 16 chars) in production.");
-}

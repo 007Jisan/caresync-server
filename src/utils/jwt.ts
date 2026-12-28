@@ -15,6 +15,9 @@ export interface JwtTokenPayload {
 export const AUTH_COOKIE_NAME = "caresync_token";
 
 export function signAccessToken(payload: JwtTokenPayload): string {
+  if (env.isProd && (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 16)) {
+    throw new Error("JWT_SECRET must be set (min 16 chars) in production.");
+  }
   const options: SignOptions = {
     expiresIn: env.JWT_EXPIRES_IN as SignOptions["expiresIn"],
   };
