@@ -1,3 +1,4 @@
+/// <reference path="../types/express.d.ts" />
 import type { NextFunction, Request, Response } from "express";
 import { ApiError } from "../utils/ApiError.js";
 import { AUTH_COOKIE_NAME, verifyAccessToken } from "../utils/jwt.js";
