@@ -20,5 +20,5 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Uploads (temporary)
-uploads/
+# Uploads (temporary root folder only — do not ignore src/modules/uploads/)
+/uploads/
